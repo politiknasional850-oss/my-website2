@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Console - Ultimate Management Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            background-color: #050505;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* CONTAINER UTAMA DENGAN EFEK AMBIENT GLOW */
+        .app-window-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* IFRAME ENGINE UNTUK MERENDER SEMUA FILE HTML SECARA DINAMIS */
+        .core-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 1;
+        }
+
+        .core-frame.fade-out {
+            opacity: 0;
+        }
+
+        /* AUDIO GLOBAL CONTROL BAR (OPSIONAL & ESTETIK) */
+        .global-audio-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(15, 15, 15, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .global-audio-status span {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+        }
+
+        .pulse-indicator {
+            width: 6px;
+            height: 6px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffffff;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="global-audio-status">
+        <div class="pulse-indicator"></div>
+        <span>Cyber Engine Link Active</span>
+    </div>
+
+    <div class="app-window-wrapper">
+        <iframe src="loading1.html" id="appCoreFrame" class="core-frame"></iframe>
+    </div>
+
+    <script>
+        const appFrame = document.getElementById('appCoreFrame');
+
+        // DAFTAR URUTAN FLOW FILE YANG SUDAH KITA BUAT
+        const systemFlow = {
+            "loading1.html": "login&register.html",
+            "login.html": "loading.html",
+            "loading.html": "beranda.html"
+        };
+
+        // FUNGSI NAVIGASI GLOBAL DENGAN EFEK TRANSISI SMOOTH FADE
+        function navigateSystem(targetPage) {
+            appFrame.classList.add('fade-out'); // Mulai efek menghilang
+            
+            setTimeout(() => {
+                appFrame.src = targetPage; // Ganti file internal iframe
+                
+                // Tunggu konten terisi, lalu munculkan kembali secara lembut
+                appFrame.onload = () => {
+                    appFrame.classList.remove('fade-out');
+                    injectInterceptors(); // Suntik sistem pelacak di halaman baru
+                };
+            }, 450); 
+        }
+
+        // SISTEM DETEKSI OTOMATIS PERUBAHAN HALAMAN SECARA INTERNAL
+        function injectInterceptors() {
+            try {
+                const currentFile = appFrame.contentWindow.location.pathname.split('/').pop();
+                
+                // Override fungsi redirect bawaan window agar dikendalikan oleh Hub Utama ini
+                appFrame.contentWindow.addEventListener('unload', () => {
+                    // Cari halaman berikutnya berdasarkan kamus systemFlow kita
+                    if (systemFlow[currentFile]) {
+                        // Jika terdeteksi file internal ingin berpindah, alihkan lewat engine utama
+                        setTimeout(() => {
+                            navigateSystem(systemFlow[currentFile]);
+                        }, 50);
+                    }
+                });
+
+                // Memastikan data sesi user tersinkronisasi dengan aman di sandbox lingkungan iframe
+                if(sessionStorage.getItem('currentUser')) {
+                    appFrame.contentWindow.sessionStorage.setItem('currentUser', sessionStorage.getItem('currentUser'));
+                }
+
+            } catch (error) {
+                // Mencegah error keamanan lokal jika browser memblokir deteksi lintas asal origin
+                console.log("Core Handshake Sync Active.");
+            }
+        }
+
+        // Jalankan pelacak pertama kali saat Hub Utama dimuat
+        window.onload = () => {
+            injectInterceptors();
+        };
+
+        // Penerima pesan darurat jika script internal file menggunakan metode postMessage alternatif
+        window.addEventListener('message', function(event) {
+            if (event.data && typeof event.data === 'string') {
+                if (systemFlow[event.data]) {
+                    navigateSystem(systemFlow[event.data]);
+                } else if (event.data.includes('.html')) {
+                    navigateSystem(event.data);
+                }
+            }
+            <head>
+  <!-- Link ke Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+</head>
+
+<body>
+  <!-- Kode HTML kamu -->
+
+  <script>
+    // Registrasi Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('Service Worker Terdaftar!'))
+        .catch((err) => console.log('Gagal daftar:', err));
+  </script>
+</body>
+
+</html>

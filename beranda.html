@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MZR Premium Console</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* EFFECT TITIK-TITIK BACKGROUND */
+        .background-dots-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .small-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #bbbbbb 0%, rgba(187, 187, 187, 0) 60%);
+            border-radius: 50%;
+            filter: blur(1.5px);
+            opacity: 0.4;
+            animation: floatUpDown infinite ease-in-out;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* UTAMA CONTAINER */
+        .dashboard-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 110px;
+        }
+
+        /* --- SISTEM NAVIGASI TAB VIEW --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .view-section.active-view {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* PREMIUM BANNER DENGAN VIDEO BACKGROUND */
+        .profile-banner {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            background: #0f0f15;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 80px 20px;
+            min-height: 300px;  
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banner-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(5, 5, 5, 0.2), rgba(5, 5, 5, 0.85));
+            z-index: 2;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            width: 100%;
+        }
+
+        .banner-content h1 {
+            font-size: 2.4rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .banner-content p {
+            color: #a1a1aa;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 22px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* GRID TOMBOL PINTASAN BERANDA */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: #ffffff;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .action-btn span {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .action-btn:hover span {
+            color: #ffffff;
+        }
+
+        /* GRID INFO DATA STATISTIK */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(18, 18, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-info span {
+            font-size: 0.75rem;
+            color: #71717a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-info h3 {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .stat-icon-glow {
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #ffffff, 0 0 24px #ffffff;
+        }
+
+        /* STRUKTUR HALAMAN CONTROL UTAMA */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .quick-actions-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        }
+
+        .panel-box {
+            background: rgba(15, 15, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+        }
+
+        .panel-box h2 {
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            color: #fff;
+            border-left: 3px solid #ffffff;
+            padding-left: 10px;
+        }
+
+        /* GRID FITUR KONSOL */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #d4d4d8;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .feature-item.active {
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 0 20px #ffffff;
+            font-weight: 600;
+            border-color: #ffffff;
+        }
+
+        /* PARAMETER INPUT FORM */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block; font-size: 0.8rem; color: #a1a1aa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper .flag-icon { position: absolute; left: 14px; font-size: 1.1rem; pointer-events: none; }
+        .input-wrapper input, .input-wrapper select {
+            width: 100%; padding: 13px 14px 13px 42px; background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; outline: none; color: #fff;
+            font-size: 0.95rem;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus {
+            border-color: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-action {
+            width: 100%; padding: 15px; background: #e4e4e7; border: none; border-radius: 8px;
+            color: #000000; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; cursor: pointer;
+            transition: all 0.3s ease; letter-spacing: 1px;
+        }
+        .btn-action:hover {
+            background: #ffffff; box-shadow: 0 0 25px rgba(255, 255, 255, 0.4); transform: translateY(-2px);
+        }
+
+        /* --- STYLING HALAMAN AKUN --- */
+        .account-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 35px 20px;
+            background: rgba(15, 15, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 85px;
+            height: 85px;
+            margin-bottom: 18px;
+        }
+
+        .avatar-glow {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+            overflow: hidden; /* MODIFIKASI: Agar gambar kustom terpotong bulat sempurna */
+        }
+
+        /* MODIFIKASI: Style khusus untuk foto profil kustom */
+        .avatar-glow img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            border-radius: 50%;
+        }
+
+        /* MODIFIKASI: Style Tombol Ganti Foto Profil */
+        .btn-custom-avatar {
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.25s ease;
+        }
+
+        .btn-custom-avatar:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .account-info h2 {
+            font-size: 1.35rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .account-info p {
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .settings-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .settings-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e4e4e7;
+        }
+
+        .settings-left svg {
+            width: 20px;
+            height: 20px;
+            stroke: #a1a1aa;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .settings-item:hover .settings-left svg {
+            stroke: #ffffff;
+        }
+
+        .chevron-right {
+            width: 16px;
+            height: 16px;
+            stroke: #52525b;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* --- BOTTOM NAVIGATION BAR FIXED --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 14px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #666666;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 1;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item span {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #ffffff;
+        }
+
+        .nav-item.active svg {
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
+            transform: translateY(-4px);
+        }
+
+        /* TOAST ALERT NOTIFIKASI */
+        .toast-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 5, 0.85);
+            display: flex; justify-content: center; align-items: center; z-index: 9999; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .toast-overlay.show { opacity: 1; pointer-events: auto; }
+        .toast-box {
+            width: 310px; padding: 30px 20px; background: rgba(15, 15, 15, 0.98); border: 1px solid #ffffff;
+            border-radius: 14px; text-align: center; box-shadow: 0 0 35px rgba(255, 255, 255, 0.25);
+        }
+        .toast-icon { font-size: 2.6rem; color: #ffffff; text-shadow: 0 0 12px #ffffff; margin-bottom: 12px; }
+        .toast-msg { font-size: 0.95rem; font-weight: 600; letter-spacing: 0.5px; line-height: 1.4; }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-dots-container" id="dotsContainer"></div>
+
+    <div class="toast-overlay" id="toastOverlay">
+        <div class="toast-box">
+            <div class="toast-icon">✓</div>
+            <div class="toast-msg" id="toastMsg">SISTEM BERHASIL DIKIRIM!</div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        
+        <div id="viewHome" class="view-section active-view">
+            <header class="profile-banner">
+                <video autoplay loop muted playsinline class="banner-video">
+                    <source src="assets/banner video.mp4" type="video/mp4">
+                </video>
+                <div class="banner-overlay"></div>
+                <div class="banner-content">
+                    <h1 id="welcomeUser">CONSOLE</h1>
+                    <p>VICTIMIZED • OPTIMAL • PROTECTED</p>
+                    <div class="status-badge">CREATOR SYSTEM ACTIVE</div>
+                </div>
+            </header>
+
+            <div class="quick-actions-grid">
+                <div class="action-btn" onclick="clearConsoleForm()">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    <span>Reset Input</span>
+                </div>
+                <div class="action-btn" onclick="triggerToast('Database Sync: OK - Latency 12ms')">
+                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>Cek Status</span>
+                </div>
+                <div class="action-btn" onclick="triggerToast('API Key Berhasil Disalin ke Clipboard')">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy API</span>
+                </div>
+                <div class="action-btn" onclick="quickActivateDelay()">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>Fast Delay</span>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Online Users</span>
+                        <h3>1,429</h3>
+                    </div>
+                    <div class="stat-icon-glow"></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Total Requests</span>
+                        <h3 id="totalRequests">42</h3>
+                    </div>
+                    <div class="stat-icon-glow"></div>
+                </div>
+            </section>
+        </div>
+
+        <div id="viewControl" class="view-section">
+            <main class="main-content">
+                <section class="panel-box">
+                    <h2>Select Features</h2>
+                    <div class="features-grid">
+                        <div class="feature-item" onclick="selectFeature(this)">Delay Aman Nokos</div>
+                        <div class="feature-item" onclick="selectFeature(this)">FC iOS Invisible</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Spam Bokep UI</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Delay Invisible</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Delay UI Delete</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Bug UI</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Spam Call</div>
+                        <div class="feature-item" onclick="selectFeature(this)">UI Killer</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Crash Click</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Crash UI</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Crash Infinity C1</div>
+                        <div class="feature-item" onclick="selectFeature(this)">Force Close</div>
+                    </div>
+                </section>
+
+                <section class="panel-box">
+                    <h2>Input Parameters</h2>
+                    <form id="consoleForm">
+                        <div class="form-group">
+                            <label>Target Number (WA)</label>
+                            <div class="input-wrapper">
+                                <span class="flag-icon">🇮🇩</span>
+                                <input type="number" id="targetInput" placeholder="628xxxxxxxxx" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Type Sender</label>
+                            <div class="input-wrapper">
+                                <span class="flag-icon">⚙️</span>
+                                <select id="typeInput">
+                                    <option value="private">Private Session</option>
+                                    <option value="global">Global Broadcast</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-action">Kirim Bug</button>
+                    </form>
+                </section>
+            </main>
+        </div>
+
+        <div id="viewAccount" class="view-section">
+            <div class="account-card">
+                <div class="avatar-container">
+                    <div class="avatar-glow">
+                        <img id="profile-img" alt="Profile Picture">
+                        <span id="accountAvatar">CC</span>
+                    </div>
+                </div>
+                <div class="account-info">
+                    <h2 id="accountUsername">Root Administrator</h2>
+                    <p>Root System Administrator</p>
+                </div>
+                
+                <button type="button" class="btn-custom-avatar" id="btnUploadAvatar">Custom Foto</button>
+                <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="settings-list">
+                <div class="settings-item" onclick="triggerToast('Profil Developer berhasil diakses')">
+                    <div class="settings-left">
+                        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <span>Edit Profil Developer</span>
+                    </div>
+                    <svg class="chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+                <div class="settings-item" onclick="triggerToast('Kunci API berhasil disegarkan')">
+                    <div class="settings-left">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span>Integrasi & API Key</span>
+                    </div>
+                    <svg class="chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+                <div class="settings-item" onclick="triggerToast('Database dibersihkan & optimal')">
+                    <div class="settings-left">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+                        <span>Keamanan Konsol (Database)</span>
+                    </div>
+                    <svg class="chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="navHome" onclick="switchView('home')">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>Beranda</span>
+        </div>
+        <div class="nav-item" id="navControl" onclick="switchView('control')">
+            <svg viewBox="0 0 24 24">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Control</span>
+        </div>
+        <div class="nav-item" id="navAccount" onclick="switchView('account')">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Akun</span>
+        </div>
+    </nav>
+
+    <script>
+        function createSmallDots() {
+            const container = document.getElementById('dotsContainer');
+            const numberOfDots = 70;
+            for (let i = 0; i < numberOfDots; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('small-dot');
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.left = Math.random() * 100 + '%';
+                const size = (Math.random() * 3 + 3) + 'px'; 
+                dot.style.width = size;
+                dot.style.height = size;
+                dot.style.animationDuration = (Math.random() * 3 + 2.5) + 's';
+                dot.style.animationDelay = (Math.random() * 4) + 's';
+                container.appendChild(dot);
+            }
+        }
+        createSmallDots();
+
+        function switchView(viewName) {
+            const views = {
+                home: document.getElementById('viewHome'),
+                control: document.getElementById('viewControl'),
+                account: document.getElementById('viewAccount')
+            };
+            const navs = {
+                home: document.getElementById('navHome'),
+                control: document.getElementById('navControl'),
+                account: document.getElementById('navAccount')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === viewName) {
+                    views[key].classList.add('active-view');
+                    navs[key].classList.add('active');
+                } else {
+                    views[key].classList.remove('active-view');
+                    navs[key].classList.remove('active');
+                }
+            });
+        }
+
+        let selectedFeatureText = "";
+        function selectFeature(element) {
+            document.querySelectorAll('.feature-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            selectedFeatureText = element.innerText;
+        }
+
+        const toastOverlay = document.getElementById('toastOverlay');
+        const toastMsg = document.getElementById('toastMsg');
+
+        function triggerToast(message) {
+            toastMsg.innerHTML = message.toUpperCase();
+            toastOverlay.classList.add('show');
+            setTimeout(() => {
+                toastOverlay.classList.remove('show');
+            }, 2000);
+        }
+
+        let reqCount = 42;
+        const consoleForm = document.getElementById('consoleForm');
+        const totalRequests = document.getElementById('totalRequests');
+
+        consoleForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if(!selectedFeatureText) {
+                alert("Pilih salah satu Fitur Bug terlebih dahulu!");
+                return;
+            }
+
+            const targetNum = document.getElementById('targetInput').value;
+            toastMsg.innerHTML = `BUG TERKIRIM!<br><span style="font-size:0.75rem; color:#a1a1aa; font-weight:400; display:inline-block; margin-top:5px;">Payload successfully delivered to:<br><b>${targetNum}</b><br>(${selectedFeatureText})</span>`;
+            
+            toastOverlay.classList.add('show');
+            reqCount++;
+            totalRequests.innerText = reqCount;
+            sessionStorage.setItem('mzr_req_count', reqCount);
+
+            setTimeout(() => {
+                toastOverlay.classList.remove('show');
+                consoleForm.reset();
+                document.querySelectorAll('.feature-item').forEach(item => item.classList.remove('active'));
+                selectedFeatureText = "";
+            }, 3000);
+        });
+
+        // LOAD DATA DARI STORAGE DI AWAL RUNNING
+        window.onload = function() {
+            const activeUser = sessionStorage.getItem('currentUser');
+            if (activeUser) {
+                // Set Header Greeting
+                document.getElementById('welcomeUser').innerText = activeUser.toUpperCase() + " CONSOLE";
+                // Sinkronisasi Halaman Akun Dinamis
+                document.getElementById('accountUsername').innerText = activeUser;
+                document.getElementById('accountAvatar').innerText = activeUser.substring(0, 2).toUpperCase();
+            }
+
+            // Memulihkan Log Hitungan Total Request agar tidak ter-reset
+            const storedReqCount = sessionStorage.getItem('mzr_req_count');
+            if (storedReqCount) {
+                reqCount = parseInt(storedReqCount);
+                totalRequests.innerText = reqCount;
+            }
+
+            /* MODIFIKASI: Memulihkan Foto Profil Kustom dari localStorage jika sudah pernah disimpan */
+            const storedAvatar = localStorage.getItem('mzr_custom_avatar');
+            if (storedAvatar) {
+                const profileImg = document.getElementById('profile-img');
+                const avatarText = document.getElementById('accountAvatar');
+                profileImg.src = storedAvatar;
+                profileImg.style.display = 'block';
+                avatarText.style.display = 'none';
+            }
+        }
+
+        function clearConsoleForm() {
+            document.getElementById('consoleForm').reset();
+            document.querySelectorAll('.feature-item').forEach(item => item.classList.remove('active'));
+            selectedFeatureText = "";
+            triggerToast('Semua parameter input telah dibersihkan');
+        }
+
+        function quickActivateDelay() {
+            const features = document.querySelectorAll('.feature-item');
+            let targetFeature = null;
+            
+            features.forEach(item => {
+                if(item.innerText.includes("Delay Aman Nokos")) {
+                    targetFeature = item;
+                }
+            });
+
+            if(targetFeature) {
+                selectFeature(targetFeature);
+                switchView('control');
+                triggerToast('Fitur Fast Delay Otomatis Aktif');
+                setTimeout(() => {
+                    document.getElementById('targetInput').focus();
+                }, 300);
+            }
+        }
+
+        /* MODIFIKASI: Logika Event Handling untuk Unggah Foto Profil Kustom */
+        const btnUploadAvatar = document.getElementById('btnUploadAvatar');
+        const avatarFileInput = document.getElementById('avatarFileInput');
+        const profileImg = document.getElementById('profile-img');
+        const avatarText = document.getElementById('accountAvatar');
+
+        btnUploadAvatar.addEventListener('click', function() {
+            avatarFileInput.click();
+        });
+
+        avatarFileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    profileImg.src = base64Image;
+                    profileImg.style.display = 'block';
+                    avatarText.style.display = 'none';
+                    
+                    // Simpan data base64 gambar ke localStorage
+                    localStorage.setItem('mzr_custom_avatar', base64Image);
+                    triggerToast('Foto profil berhasil diperbarui');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>
