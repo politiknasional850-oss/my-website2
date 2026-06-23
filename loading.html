@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MZR Premium Console - Loading System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(5, 5, 5, 0.4), rgba(5, 5, 5, 0.9));
+            z-index: 2;
+        }
+
+        .background-dots-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .small-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #bbbbbb 0%, rgba(187, 187, 187, 0) 60%);
+            border-radius: 50%;
+            filter: blur(1.5px);
+            opacity: 0.25;
+            animation: floatUpDown infinite ease-in-out;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .loading-container {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            width: 85%;
+            max-width: 400px;
+            padding: 35px 30px;
+            background: rgba(15, 15, 15, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+        }
+
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: #71717a;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 35px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+            box-shadow: 0 0 15px #ffffff, 0 0 30px #ffffff;
+            border-radius: 20px;
+            transition: width 0.08s linear;
+        }
+
+        .status-text {
+            font-size: 0.75rem;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            height: 18px;
+            margin-bottom: 25px;
+        }
+
+        .btn-skip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 24px;
+            border-radius: 30px;
+            color: #e4e4e7;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-skip:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-skip svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay loop muted playsinline class="loading-video">
+        <source src="assets/loading video.mp4" type="video/mp4">
+    </video>
+
+    <div class="loading-overlay"></div>
+
+    <div class="background-dots-container" id="dotsContainer"></div>
+
+    <div class="loading-container">
+        <h1 class="brand-title">CONSOLE</h1>
+        <p class="brand-subtitle">Premium Inject System</p>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="status-text" id="statusText">Connecting to network...</div>
+
+        <div class="btn-skip" onclick="skipToDashboard()">
+            <span>Skip Intro</span>
+            <svg viewBox="0 0 24 24">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        function createLoadingDots() {
+            const container = document.getElementById('dotsContainer');
+            const numberOfDots = 30;
+            for (let i = 0; i < numberOfDots; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('small-dot');
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.left = Math.random() * 100 + '%';
+                const size = (Math.random() * 2 + 3) + 'px';
+                dot.style.width = size;
+                dot.style.height = size;
+                dot.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                dot.style.animationDelay = (Math.random() * 3) + 's';
+                container.appendChild(dot);
+            }
+        }
+        createLoadingDots();
+
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        
+        const loadingStages = [
+            { progress: 15, text: "Connecting to secure proxy..." },
+            { progress: 30, text: "Verifying administrator root..." },
+            { progress: 48, text: "Syncing structural databases..." },
+            { progress: 65, text: "Injecting premium UI components..." },
+            { progress: 82, text: "Setting up quick action triggers..." },
+            { progress: 95, text: "Optimizing dashboard views..." },
+            { progress: 100, text: "Access granted! Starting console..." }
+        ];
+
+        let currentProgress = 0;
+        let stageIndex = 0;
+        let loadingInterval;
+
+        function startLoadingSimulation() {
+            loadingInterval = setInterval(() => {
+                if (currentProgress >= 100) {
+                    clearInterval(loadingInterval);
+                    setTimeout(() => {
+                        // Diarahkan ke file beranda.html dengan format lowercase
+                        window.location.href = "beranda.html";
+                    }, 500);
+                    return;
+                }
+
+                currentProgress += 1;
+                progressBar.style.width = currentProgress + "%";
+
+                if (stageIndex < loadingStages.length && currentProgress >= loadingStages[stageIndex].progress) {
+                    statusText.innerText = loadingStages[stageIndex].text;
+                    stageIndex++;
+                }
+            }, 50); 
+        }
+
+        function skipToDashboard() {
+            clearInterval(loadingInterval);
+            progressBar.style.width = "100%";
+            statusText.innerText = "Redirecting immediately...";
+            
+            setTimeout(() => {
+                // Diarahkan ke file beranda.html dengan format lowercase
+                window.location.href = "beranda.html";
+            }, 150);
+        }
+
+        window.onload = startLoadingSimulation;
+    </script>
+</body>
+</html>

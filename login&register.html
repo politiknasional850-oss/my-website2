@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Access Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .background-dots-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .small-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #bbbbbb 0%, rgba(187, 187, 187, 0) 60%);
+            border-radius: 50%;
+            filter: blur(1.5px);
+            opacity: 0.8;
+            animation: floatUpDown infinite ease-in-out;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            width: 340px;
+            padding: 35px 30px;
+            background: rgba(20, 20, 20, 0.95);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            transform: scale(0.7);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.show .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .modal-title {
+            color: #fff;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .modal-status {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .modal-box.error {
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.25);
+        }
+        .modal-box.error .modal-icon, 
+        .modal-box.error .modal-status {
+            color: #ef4444;
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+
+        .modal-box.success {
+            border: 1px solid #ffffff;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.25);
+        }
+        .modal-box.success .modal-icon, 
+        .modal-box.success .modal-status {
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.9);
+        }
+
+        .auth-box {
+            position: relative;
+            z-index: 2;
+            width: 420px;
+            padding: 40px;
+            background: rgba(20, 20, 20, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+
+        .auth-box h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            outline: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group input:valid {
+            border-color: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:valid ~ label {
+            top: -10px;
+            left: 10px;
+            font-size: 0.8rem;
+            padding: 0 6px;
+            background: #050505;
+            color: #ffffff;
+            border-radius: 4px;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            margin-right: 8px;
+            accent-color: #666;
+        }
+
+        .forgot-pass, .checkbox-label a {
+            color: #cccccc;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .forgot-pass:hover, .checkbox-label a:hover {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            color: #000000;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-submit:hover {
+            background: #e5e5e5;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .switch-link a {
+            color: #cccccc;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .switch-link a:hover {
+            color: #ffffff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-icon" id="modalIcon">✕</div>
+            <div class="modal-title" id="modalTitle">LOGIN</div>
+            <div class="modal-status" id="modalStatus">GAGAL</div>
+            <button class="modal-btn" id="modalBtn">Coba Lagi</button>
+        </div>
+    </div>
+
+    <div class="background-dots-container" id="dotsContainer"></div>
+
+    <div class="auth-box">
+        
+        <div id="loginSection">
+            <h2>SIGN IN</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="loginUser" required autocomplete="off">
+                    <label>Username</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" required>
+                    <label>Password</label>
+                </div>
+                <div class="options">
+                    <label class="checkbox-label">
+                        <input type="checkbox"> Ingat saya
+                    </label>
+                    <a href="#" class="forgot-pass">Lupa Password?</a>
+                </div>
+                <button type="submit" class="btn-submit">Masuk</button>
+                <div class="switch-link">
+                    Belum punya akun? <a id="linkToRegister">Daftar sekarang</a>
+                </div>
+            </form>
+        </div>
+
+        <div id="registerSection" class="hidden">
+            <h2>CREATE ACCOUNT</h2>
+            <form id="registerForm">
+                <div class="input-group">
+                    <input type="text" id="regName" required autocomplete="off">
+                    <label>Nama Lengkap</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="regUser" required autocomplete="off">
+                    <label>Username</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="regPassword" required>
+                    <label>Password</label>
+                </div>
+                <label class="checkbox-label" style="margin-bottom: 25px; font-size: 0.9rem;">
+                    <input type="checkbox" required> Saya setuju dengan <a href="#">Syarat & Ketentuan</a>
+                </label>
+                <button type="submit" class="btn-submit">Daftar Akun</button>
+                <div class="switch-link">
+                    Sudah punya akun? <a id="linkToLogin">Masuk di sini</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        function createSmallDots() {
+            const container = document.getElementById('dotsContainer');
+            const numberOfDots = 100;
+            for (let i = 0; i < numberOfDots; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('small-dot');
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.left = Math.random() * 100 + '%';
+                const size = (Math.random() * 3 + 3) + 'px'; 
+                dot.style.width = size;
+                dot.style.height = size;
+                dot.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                dot.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(dot);
+            }
+        }
+        createSmallDots();
+
+        const statusModal = document.getElementById('statusModal');
+        const modalBox = document.getElementById('modalBox');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalStatus = document.getElementById('modalStatus');
+        const modalBtn = document.getElementById('modalBtn');
+
+        function triggerPopup(title, status, type, onButtonClick = null) {
+            modalTitle.innerText = title;
+            modalStatus.innerText = status;
+            modalBox.className = 'modal-box ' + type;
+            
+            if(type === 'error') {
+                modalIcon.innerText = '✕';
+                modalBtn.innerText = 'Coba Lagi';
+                modalBtn.style.background = '#ef4444';
+                modalBtn.style.color = '#ffffff';
+                modalBtn.style.boxShadow = '0 0 15px rgba(239, 68, 68, 0.4)';
+            } else {
+                modalIcon.innerText = '✓';
+                modalBtn.innerText = 'Lanjutkan';
+                modalBtn.style.background = '#ffffff';
+                modalBtn.style.color = '#000000';
+                modalBtn.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.4)';
+            }
+
+            statusModal.classList.add('show');
+
+            modalBtn.onclick = function() {
+                statusModal.classList.remove('show');
+                if (onButtonClick) onButtonClick();
+            };
+        }
+
+        const loginSection = document.getElementById('loginSection');
+        const registerSection = document.getElementById('registerSection');
+        const linkToRegister = document.getElementById('linkToRegister');
+        const linkToLogin = document.getElementById('linkToLogin');
+
+        linkToRegister.addEventListener('click', () => {
+            loginSection.classList.add('hidden');
+            registerSection.classList.remove('hidden');
+        });
+
+        linkToLogin.addEventListener('click', () => {
+            registerSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+        });
+
+        const registerForm = document.getElementById('registerForm');
+        registerForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const namaLengkap = document.getElementById('regName').value.trim();
+            const username = document.getElementById('regUser').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+
+            if (localStorage.getItem(username)) {
+                triggerPopup('registrasi', 'gagal', 'error');
+                return;
+            }
+
+            const accountData = { name: namaLengkap, user: username, pass: password };
+            localStorage.setItem(username, JSON.stringify(accountData));
+
+            triggerPopup('registrasi', 'berhasil', 'success', () => {
+                registerForm.reset();
+                loginSection.classList.remove('hidden');
+                registerSection.classList.add('hidden');
+            });
+        });
+
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('loginUser').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('loginPassword').value;
+            const savedAccount = localStorage.getItem(usernameInput);
+
+            if (!savedAccount) {
+                triggerPopup('login', 'gagal', 'error');
+                return;
+            }
+
+            const accountData = JSON.parse(savedAccount);
+
+            if (accountData.pass === passwordInput) {
+                triggerPopup('login', 'berhasil', 'success', () => {
+                    loginForm.reset();
+                    sessionStorage.setItem('currentUser', accountData.name);
+                    // Diarahkan ke file loading.html dengan format lowercase
+                    window.location.href = 'loading.html';
+                });
+            } else {
+                triggerPopup('login', 'gagal', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Console - System Booting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* EFFECT TITIK-TITIK BACKGROUND */
+        .background-dots-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .small-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #bbbbbb 0%, rgba(187, 187, 187, 0) 60%);
+            border-radius: 50%;
+            filter: blur(1.5px);
+            opacity: 0.25;
+            animation: floatUpDown infinite ease-in-out;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* LAYOUT UTAMA LOADING BOX */
+        .boot-box {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 85%;
+            max-width: 400px;
+            padding: 40px 30px;
+            background: rgba(15, 15, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.95);
+        }
+
+        /* TEMPAT LOGO CYBER CONSOLE */
+        .logo-wrapper {
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .cyber-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.5));
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.75)); }
+        }
+
+        .title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: #71717a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 35px;
+            font-weight: 600;
+        }
+
+        /* TRACKING BAR PROGRESS */
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+            box-shadow: 0 0 15px #ffffff, 0 0 25px #ffffff;
+            border-radius: 20px;
+            transition: width 0.08s linear;
+        }
+
+        .status-text {
+            font-size: 0.7rem;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            height: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-dots-container" id="dotsContainer"></div>
+
+    <div class="boot-box">
+        <div class="logo-wrapper">
+            <img src="assets/logo.png" alt="Cyber Console Logo" class="cyber-logo" onerror="this.style.display='none';">
+        </div>
+
+        <h1 class="title">CYBER CONSOLE</h1>
+        <p class="subtitle">System Authorization</p>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="status-text" id="statusText">Loading bootloader...</div>
+    </div>
+
+    <script>
+        function initDots() {
+            const container = document.getElementById('dotsContainer');
+            const totalDots = 35;
+            for (let i = 0; i < totalDots; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('small-dot');
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.left = Math.random() * 100 + '%';
+                const size = (Math.random() * 2 + 3) + 'px';
+                dot.style.width = size;
+                dot.style.height = size;
+                dot.style.animationDuration = (Math.random() * 3 + 2.5) + 's';
+                dot.style.animationDelay = (Math.random() * 3) + 's';
+                container.appendChild(dot);
+            }
+        }
+        initDots();
+
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        
+        const bootStages = [
+            { progress: 20, text: "Initializing kernel security..." },
+            { progress: 45, text: "Loading authentication gateway..." },
+            { progress: 70, text: "Securing SSH session handshake..." },
+            { progress: 90, text: "Opening login interface..." },
+            { progress: 100, text: "Ready to authorize." }
+        ];
+
+        let currentProgress = 0;
+        let stageIndex = 0;
+
+        function startBootSequence() {
+            const bootInterval = setInterval(() => {
+                if (currentProgress >= 100) {
+                    clearInterval(bootInterval);
+                    setTimeout(() => {
+                        // Diarahkan ke file login.html dengan format lowercase
+                        window.location.href = "login&register.html";
+                    }, 500);
+                    return;
+                }
+
+                currentProgress += 1;
+                progressBar.style.width = currentProgress + "%";
+
+                if (stageIndex < bootStages.length && currentProgress >= bootStages[stageIndex].progress) {
+                    statusText.innerText = bootStages[stageIndex].text;
+                    stageIndex++;
+                }
+            }, 35);
+        }
+
+        window.onload = startBootSequence;
+    </script>
+</body>
+</html>
